@@ -1,6 +1,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 const DOCS_SITE = 'https://docs.fiscalapi.com';
 const DEFAULT_OPENAPI_SOURCE = 'https://live.fiscalapi.com/api/openapi/v4.json';
@@ -17,6 +18,8 @@ const MAX_NAME_LENGTH = 64;
 const MAX_DESCRIPTION_LENGTH = 1024;
 const MAX_SKILL_LINES = 500;
 const REQUEST_TIMEOUT_MS = 30_000;
+const MAX_RATE_LIMITED_ATTEMPTS = 5;
+const RATE_LIMITED = 429;
 
 interface CheckOptions {
   readonly roots: readonly string[];
@@ -148,6 +151,21 @@ async function openApiDocsUrls(source: string): Promise<LinkSources> {
   return sources;
 }
 
+// docs.fiscalapi.com limits bursts (HTTP 429); a rate-limited link is not a broken one, so wait and retry.
+async function fetchRespectingRateLimit(url: string, init: RequestInit = {}): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    if (response.status !== RATE_LIMITED || attempt === MAX_RATE_LIMITED_ATTEMPTS) return response;
+    await response.body?.cancel();
+    await sleep(retryDelayMs(response, attempt));
+  }
+}
+
+function retryDelayMs(response: Response, attempt: number): number {
+  const retryAfterSeconds = Number(response.headers.get('retry-after'));
+  return Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : 1000 * 2 ** attempt;
+}
+
 class LinkChecker {
   readonly #docsOrigin: string;
   readonly #anchorsByPage = new Map<string, Promise<ReadonlySet<string> | undefined>>();
@@ -161,7 +179,7 @@ class LinkChecker {
     const address = publishedUrl.replace(DOCS_SITE, this.#docsOrigin);
     let response: Response;
     try {
-      response = await fetch(address, { redirect: 'manual', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      response = await fetchRespectingRateLimit(address, { redirect: 'manual' });
     } catch (error) {
       return [`${url}: cannot be fetched (${errorMessage(error)})`];
     }
@@ -177,7 +195,7 @@ class LinkChecker {
   #pageAnchors(pageUrl: string): Promise<ReadonlySet<string> | undefined> {
     let anchors = this.#anchorsByPage.get(pageUrl);
     if (anchors === undefined) {
-      anchors = fetch(pageUrl, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }).then(
+      anchors = fetchRespectingRateLimit(pageUrl).then(
         async (response) => (response.ok ? anchorsIn(await response.text()) : undefined),
         () => undefined,
       );
