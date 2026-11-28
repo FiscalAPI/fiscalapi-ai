@@ -45,7 +45,7 @@ Cada `paidInvoices[]`:
 ## 3. Impuestos del documento pagado
 
 - `taxObjectCode` repite el objeto de impuesto de la factura: con `02`, `paidInvoiceTaxes` es obligatorio (CRP20246); con `01`, `03`, `04` o `05` no debe venir (CRP20247).
-- Cada impuesto lleva `base`, `taxCode`, `taxTypeCode`, `taxRate` y `taxFlagCode` como en la factura. La `base` es **proporcional a lo pagado**: si se paga la mitad de una factura de 1,000 + IVA, la base del IVA es 500. Fiscalapi calcula el importe de cada impuesto y los totales del pago a partir de esa base. Manda siempre `base`: si la omites, la API toma `paidInvoices[].subTotal` como base de todos los impuestos, lo que solo es correcto con un único impuesto.
+- Cada impuesto lleva `base`, `taxCode`, `taxTypeCode`, `taxRate` y `taxFlagCode` como en la factura. La `base` es **proporcional a lo pagado**: si se paga la mitad de una factura de 1,000 + IVA, la base del IVA es 500. Fiscalapi calcula el importe de cada impuesto y los totales del pago a partir de esa base. Manda siempre `base`: si la omites, la API toma `paidInvoices[].subTotal` como base del ISR y del IEPS, y en el IVA le suma el IEPS trasladado del mismo documento; con tasas distintas del mismo impuesto eso no basta. Un impuesto por `Cuota` exige su `base` en unidades.
 - Decimales: hasta 6 en importes y tasas, 10 en `equivalence`; Fiscalapi no redondea.
 
 ## 4. Antes de timbrar

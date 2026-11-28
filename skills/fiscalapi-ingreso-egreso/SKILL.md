@@ -42,7 +42,7 @@ Fiscalapi valida 2 y 3 antes del PAC y responde 400 en `Recipient.TaxRegimeCode`
   - `02` (sí objeto de impuesto) exige al menos un impuesto en `itemTaxes`; sin él, la API responde 400 antes de llegar al PAC.
   - `01`, `03`, `04` y `05` no desglosan impuestos: deja `itemTaxes` vacío (CFDI40172).
   - `07` exige IEPS (`003`) y no admite IVA.
-- Cada impuesto: `taxCode` (`001` ISR, `002` IVA, `003` IEPS), `taxTypeCode` (`Tasa`, `Cuota` o `Exento`), `taxRate` y `taxFlagCode` (`T` traslado, `R` retención). Una retención no puede ser `Exento`.
+- Cada impuesto: `taxCode` (`001` ISR, `002` IVA, `003` IEPS), `taxTypeCode` (`Tasa`, `Cuota` o `Exento`), `taxRate` y `taxFlagCode` (`T` traslado, `R` retención). Una retención no puede ser `Exento`. Con `Cuota`, envía también `base`: las unidades de la cuota (litros, piezas, gramos), obligatoria y mayor que 0. Con `Tasa` o `Exento`, Fiscalapi calcula la base: importe menos descuento y, en el IVA, más el IEPS trasladado del concepto ([bases de los impuestos](https://docs.fiscalapi.com/invoices-by-value/modelo-factura.md)).
 - Decimales: `quantity`, `unitPrice`, `discount` y `taxRate` admiten hasta 6; Fiscalapi no redondea ([Decimales](https://docs.fiscalapi.com/errors/decimales-de-importes-cantidades-y-tasas.md)). En JavaScript, redondea antes de enviar: `0.1 + 0.2` llega como `0.30000000000000004` y se rechaza.
 
 ## 4. Método y forma de pago
@@ -67,7 +67,7 @@ Fiscalapi valida 2 y 3 antes del PAC y responde 400 en `Recipient.TaxRegimeCode`
 - `globalInformation` es obligatoria en un ingreso a público en general; sin ella, 400 en `GlobalInformation` (CFDI40130): `periodicityCode` (`01` diario, `02` semanal, `03` quincenal, `04` mensual, `05` bimestral), `monthCode` y `year` ([periodo de facturación](https://docs.fiscalapi.com/global-invoice-info/periodo-de-facturacion.md)).
   - `year` es el de la fecha de la factura o hasta 5 años antes; si no, 400 en `GlobalInformation.Year` (CFDI40136).
   - `monthCode` va de `01` a `12`; solo con `05` (bimestral, emisor en régimen 621) va de `13` a `18`. Si no se cumple, el PAC rechaza: CFDI40132 si hay periodicidad `05` y el emisor no está en 621, y CFDI40134 o CFDI40135 si el mes no corresponde a la periodicidad.
-- Método `PUE`. Conceptos: `itemCode` `01010101`, unidad `ACT`, cantidad 1, un concepto por venta o ticket con su folio en `itemSku`. Fiscalapi calcula los impuestos de un concepto sobre una sola base: una venta con tasas distintas (por ejemplo IVA 16 % y 0 %) va en un concepto por grupo de impuestos, todos con el mismo `itemSku` ([aspectos clave](https://docs.fiscalapi.com/global-invoice-info/aspectos-clave-de-la-factura-global.md)).
+- Método `PUE`. Conceptos: `itemCode` `01010101`, unidad `ACT`, cantidad 1, un concepto por venta o ticket con su folio en `itemSku`. Un concepto lleva una sola tasa por impuesto: una venta con tasas distintas (por ejemplo IVA 16 % y 0 %) va en un concepto por grupo de impuestos, todos con el mismo `itemSku` ([aspectos clave](https://docs.fiscalapi.com/global-invoice-info/aspectos-clave-de-la-factura-global.md)).
 - Si las ventas están registradas como tickets en Fiscalapi, usa [Crear factura global de tickets](https://docs.fiscalapi.com/tickets/crear-factura-global-de-tickets.md).
 
 ## 7. Antes de timbrar
