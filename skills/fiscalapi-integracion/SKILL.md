@@ -66,7 +66,8 @@ Las secciones de facturas existen en las dos variantes con la misma ancla: basta
 | Catálogos del SAT | [Catálogos](https://docs.fiscalapi.com/catalogs.md) | Ninguna |
 | Notificaciones de eventos (webhooks) y pruebas en local | [Webhooks](https://docs.fiscalapi.com/webhooks-info.md), [Pruebas en local](https://docs.fiscalapi.com/webhooks-info/local-testing.md) | `fiscalapi-ciclo-de-vida` |
 | Tickets de venta y su factura global | [Tickets](https://docs.fiscalapi.com/tickets.md), [Factura global de tickets](https://docs.fiscalapi.com/global-invoice-tickets.md) | Ninguna |
-| Transferir o retirar timbres entre personas | [Timbres](https://docs.fiscalapi.com/stamps.md) | Ninguna |
+| Controlar el consumo de timbres por emisor, transferir o retirar timbres entre personas | [Timbres](https://docs.fiscalapi.com/stamps.md) | Ninguna |
+| Avisos de saldo bajo de créditos, por correo o webhook | [Créditos](https://docs.fiscalapi.com/account-settings/creditos.md), [Tipos de evento](https://docs.fiscalapi.com/webhooks-info/tipos-de-evento.md) | `fiscalapi-ciclo-de-vida` |
 | Límites de solicitudes (429) | [Límite de solicitudes](https://docs.fiscalapi.com/errors/limite-de-solicitudes.md) | `fiscalapi-diagnostico` |
 | Descarga masiva de CFDI del SAT | [Descarga masiva](https://docs.fiscalapi.com/download-info.md) | Ninguna |
 | Validaciones ante el SAT (69-B, sellos, estatus) | [Validaciones SAT](https://docs.fiscalapi.com/sat-validations-info.md) | Ninguna |
