@@ -1,6 +1,6 @@
 {
   "name": "@fiscalapi/docs-mcp",
-  "version": "4.0.482",
+  "version": "4.0.483",
   "description": "Servidor MCP de solo lectura con la documentación y la referencia de la API de Fiscalapi (CFDI 4.0) para agentes de código.",
   "type": "module",
   "bin": {
