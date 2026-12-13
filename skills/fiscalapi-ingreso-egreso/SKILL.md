@@ -42,7 +42,13 @@ Fiscalapi valida 2 y 3 antes del PAC y responde 400 en `Recipient.TaxRegimeCode`
   - `02` (sí objeto de impuesto) exige al menos un impuesto en `itemTaxes`; sin él, la API responde 400 antes de llegar al PAC.
   - `01`, `03`, `04` y `05` no desglosan impuestos: deja `itemTaxes` vacío (CFDI40172).
   - `07` exige IEPS (`003`) y no admite IVA.
+  - `06` y `08`: el concepto solo conserva la retención de ISR (`001`), y Fiscalapi descarta sus demás impuestos al timbrar; el total baja en el importe de esa retención ([Modelo factura](https://docs.fiscalapi.com/invoices-by-value/modelo-factura.md)).
 - Cada impuesto: `taxCode` (`001` ISR, `002` IVA, `003` IEPS), `taxTypeCode` (`Tasa`, `Cuota` o `Exento`), `taxRate` y `taxFlagCode` (`T` traslado, `R` retención). Una retención no puede ser `Exento`. Con `Cuota`, envía también `base`: las unidades de la cuota (litros, piezas, gramos), obligatoria y mayor que 0. Con `Tasa` o `Exento`, Fiscalapi calcula la base: importe menos descuento y, en el IVA, más el IEPS trasladado del concepto ([bases de los impuestos](https://docs.fiscalapi.com/invoices-by-value/modelo-factura.md)).
+- Reglas del SAT que Fiscalapi valida antes de cobrar el timbre y de llegar al PAC, con un 400 en el campo ([Mensajes de validación del timbrado](https://docs.fiscalapi.com/errors/mensajes-de-validacion-del-timbrado.md)):
+  - `taxRate` debe estar en `c_TasaOCuota` para ese impuesto, su factor y si es traslado o retención: por ejemplo, el IVA trasladado por `Tasa` admite 0, 0.08 o 0.16, y el ISR retenido de 0 a 0.35 (CFDI40179 en un traslado, CFDI40185 en una retención). Un factor que el catálogo no tiene para ese impuesto, como un IVA por `Cuota`, falla en `taxTypeCode`.
+  - El ISR (`001`) solo va como retención (`R`); trasladado, falla en `taxFlagCode`.
+  - Un concepto con impuestos necesita base mayor que 0 (CFDI40174 y CFDI40181): `quantity` y `unitPrice` mayores que 0, y `discount` menor que el importe.
+  - Por referencias, si un impuesto guardado del producto no cumple estas reglas, la falla va en `Items[n].Id`: corrige los impuestos del [producto](https://docs.fiscalapi.com/products.md).
 - Decimales: `quantity`, `unitPrice`, `discount` y `taxRate` admiten hasta 6; Fiscalapi no redondea ([Decimales](https://docs.fiscalapi.com/errors/decimales-de-importes-cantidades-y-tasas.md)). En JavaScript, redondea antes de enviar: `0.1 + 0.2` llega como `0.30000000000000004` y se rechaza.
 
 ## 4. Método y forma de pago
@@ -75,10 +81,11 @@ Fiscalapi valida 2 y 3 antes del PAC y responde 400 en `Recipient.TaxRegimeCode`
 1. Cada clave del SAT existe en su catálogo; las confirmaste con la API de catálogos.
 2. El régimen fiscal, el uso CFDI y el código postal del receptor vienen de su constancia y corresponden a su tipo de persona.
 3. Cada concepto con `taxObjectCode` `02` lleva al menos un impuesto; con `01`, `03`, `04` o `05`, `itemTaxes` va vacío.
-4. Ninguna cantidad, precio, descuento o tasa trae más de 6 decimales.
-5. Con PPD, `paymentFormCode` es `99`; con PUE, es la forma real del pago.
-6. La nota de crédito relaciona el `uuid` de la factura de ingreso con un solo tipo de relación.
-7. La factura global lleva el receptor genérico, `globalInformation` y un `monthCode` que corresponde a la periodicidad (con `05`, el emisor está en régimen 621).
-8. Generaste una `Idempotency-Key` para esta factura y la guardaste: si la respuesta no llega, reintenta con ella (sección 6 de la skill `fiscalapi-integracion`).
+4. Cada tasa está en `c_TasaOCuota` para su impuesto y factor, el ISR va solo como retención y, con impuestos, el descuento es menor que el importe.
+5. Ninguna cantidad, precio, descuento o tasa trae más de 6 decimales.
+6. Con PPD, `paymentFormCode` es `99`; con PUE, es la forma real del pago.
+7. La nota de crédito relaciona el `uuid` de la factura de ingreso con un solo tipo de relación.
+8. La factura global lleva el receptor genérico, `globalInformation` y un `monthCode` que corresponde a la periodicidad (con `05`, el emisor está en régimen 621).
+9. Generaste una `Idempotency-Key` para esta factura y la guardaste: si la respuesta no llega, reintenta con ella (sección 6 de la skill `fiscalapi-integracion`).
 
 Guarda el `id` y el `uuid` que devuelve la API. Si el PAC rechaza, busca el código en [Errores CFDI 4.0](https://docs.fiscalapi.com/errors/cfdi-40/errores-cfdi-4-0.md) o usa la skill `fiscalapi-diagnostico`. Para cancelar, consultar el estatus ante el SAT o descargar el XML y el PDF, usa la skill `fiscalapi-ciclo-de-vida`; ahí está también cómo se comporta el estatus en el ambiente de pruebas.
