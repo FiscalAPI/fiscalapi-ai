@@ -44,16 +44,28 @@ Cada `paidInvoices[]`:
 
 ## 3. Impuestos del documento pagado
 
-- `taxObjectCode` repite el objeto de impuesto de la factura: con `02`, `paidInvoiceTaxes` es obligatorio (CRP20246); con `01`, `03`, `04` o `05` no debe venir (CRP20247).
+`taxObjectCode` repite el objeto de impuesto de la factura. Fiscalapi lo valida contra `paidInvoiceTaxes` antes de cobrar el timbre y de llegar al PAC, y responde 400 en el campo ([Modelo factura](https://docs.fiscalapi.com/invoices-by-value/modelo-factura.md), [Mensajes de validación del timbrado](https://docs.fiscalapi.com/errors/mensajes-de-validacion-del-timbrado.md)):
+
+| `taxObjectCode` | `paidInvoiceTaxes` |
+|---|---|
+| `01`, `03`, `04` y `05` | Vacío: el documento pagado no desglosa impuestos (CRP20247) |
+| `02` | Al menos un impuesto (CRP20246) |
+| `06` y `08` | Solo retenciones de ISR (`001`), o ninguno: no admite IVA ni IEPS (CRP20278) |
+| `07` | Al menos un IEPS (`003`) trasladado; no admite IVA (CRP20279) |
+
+Una clave fuera de `c_ObjetoImp` (CRP20245), o una clave que falta (el PAC respondería CFDI40170), responde 400 en `taxObjectCode`.
+
 - Cada impuesto lleva `base`, `taxCode`, `taxTypeCode`, `taxRate` y `taxFlagCode` como en la factura. La `base` es **proporcional a lo pagado**: si se paga la mitad de una factura de 1,000 + IVA, la base del IVA es 500. Fiscalapi calcula el importe de cada impuesto y los totales del pago a partir de esa base. Manda siempre `base`: si la omites, la API toma `paidInvoices[].subTotal` como base del ISR y del IEPS, y en el IVA le suma el IEPS trasladado del mismo documento; con tasas distintas del mismo impuesto eso no basta. Un impuesto por `Cuota` exige su `base` en unidades.
+- `taxRate` debe estar en `c_TasaOCuota`: el IVA trasladado admite 0, 0.08 o 0.16; el IVA retenido, de 0 a 0.16; el ISR retenido, de 0 a 0.35, y el IEPS, los valores de su tabla. El ISR (`001`) solo va como retención (`R`). Si no, la API responde 400 en `taxRate`, `taxTypeCode` o `taxFlagCode` antes de llegar al PAC (CRP20260 en un traslado y CRP20253 en una retención; con un valor fijo, la regla cubre también la tasa del total del pago, CRP20272).
 - Decimales: hasta 6 en importes y tasas, 10 en `equivalence`; Fiscalapi no redondea.
 
 ## 4. Antes de timbrar
 
 1. La factura es PPD y tienes su `uuid`, su total y los pagos previos.
 2. `partialityNumber` y `previousBalance` siguen al pago anterior; `remainingBalance` cuadra.
-3. La forma del pago no es `99` y, si mandas cuentas o RFC bancarios, la forma los admite (CRP20221 a CRP20228).
-4. No hay `paymentFormCode` ni `paymentMethodCode` en la raíz.
-5. Generaste una `Idempotency-Key` para este pago y la guardaste: si la respuesta no llega, reintenta con ella (sección 6 de la skill `fiscalapi-integracion`). Un CFDI de pago duplicado descuadra la parcialidad y los saldos que lleva tu sistema.
+3. El `taxObjectCode` de cada documento pagado cuadra con sus `paidInvoiceTaxes` (tabla de la sección 3), y cada tasa está en `c_TasaOCuota`.
+4. La forma del pago no es `99` y, si mandas cuentas o RFC bancarios, la forma los admite (CRP20221 a CRP20228).
+5. No hay `paymentFormCode` ni `paymentMethodCode` en la raíz.
+6. Generaste una `Idempotency-Key` para este pago y la guardaste: si la respuesta no llega, reintenta con ella (sección 6 de la skill `fiscalapi-integracion`). Un CFDI de pago duplicado descuadra la parcialidad y los saldos que lleva tu sistema.
 
 Si el PAC rechaza, busca el código en [Errores Pagos 2.0](https://docs.fiscalapi.com/errors/pagos-20/errores-pagos-2-0.md) o usa la skill `fiscalapi-diagnostico`. Para cancelar, consultar el estatus ante el SAT o descargar el XML y el PDF, usa la skill `fiscalapi-ciclo-de-vida`.

@@ -3029,7 +3029,7 @@
           "Invoices"
         ],
         "summary": "Calcular los totales de una factura sin timbrar",
-        "description": "Con el mismo cuerpo que la emisión, responde subTotal, discount y total sin timbrar, sin cobrar timbres y sin consumir folio: sirve para previsualizar los importes antes de emitir. Docs: [por valores](https://docs.fiscalapi.com/invoices-by-value#modelo-factura) y [por referencias](https://docs.fiscalapi.com/invoices-by-reference#modelo-factura).",
+        "description": "Con el mismo cuerpo que la emisión, responde subTotal, discount y total sin timbrar, sin cobrar timbres y sin consumir folio: sirve para previsualizar los importes antes de emitir. También responde los totales de impuestos (federales y locales), los traslados y retenciones agrupados como en el CFDI, los impuestos locales y, por concepto, su importe, descuento, impuestos y total, con los mismos valores del XML que se timbraría. Docs: [por valores](https://docs.fiscalapi.com/invoices-by-value#modelo-factura) y [por referencias](https://docs.fiscalapi.com/invoices-by-reference#modelo-factura).",
         "operationId": "calculateInvoice",
         "parameters": [
           {
@@ -3294,7 +3294,7 @@
           "Manifests"
         ],
         "summary": "Firmar la carta manifiesto con la FIEL",
-        "description": "Firma con el PAC la carta manifiesto del RFC de la FIEL que envías en base64Cer, base64Key y password (obligatorios; cada archivo hasta 24,576 caracteres en base64 y la contraseña hasta 256) y devuelve el PDF firmado en base64File; fileName es el RFC con extensión .pdf. Todas las personas del tenant con ese RFC quedan con manifestStatusId Signed. Responde 400 si la contraseña no abre la llave o la credencial no es una FIEL vigente, y 404 si ninguna persona del tenant tiene ese RFC. Docs: [firmar carta manifiesto](https://docs.fiscalapi.com/manifests#firmar-carta-manifiesto) y [límites](https://docs.fiscalapi.com/manifests#limites).",
+        "description": "Firma con los PAC la carta manifiesto del RFC de la FIEL que envías en base64Cer, base64Key y password (obligatorios; cada archivo hasta 24,576 caracteres en base64 y la contraseña hasta 256). La firma genera un acuse en PDF por PAC (SIFEI e ICA) y los guarda todos; base64File es el acuse del primer manifiesto que devuelve el PAC y fileName es el RFC con extensión .pdf. Todas las personas del tenant con ese RFC quedan con manifestStatusId Signed. Responde 400 si la contraseña no abre la llave, si la llave no es la del certificado o si la credencial no es una FIEL vigente; 404 si ninguna persona del tenant tiene ese RFC; 422 si el PAC no reconoce el certificado como una FIEL emitida por el SAT, y 502 si el PAC no está disponible o no confirmó la firma; en ese caso, reenvía la misma FIEL en unos minutos: FiscalAPI verifica con el PAC si quedó firmada antes de firmar otra vez. Responde 409 mientras esa verificación no termine o si otra firma con la misma FIEL está en curso. Con Idempotency-Key, un reintento con la misma llave recibe la respuesta original sin firmar otra vez, también si fue un 404, un 409 o un 502; para reenviar después de un error, usa una llave nueva. Docs: [firmar carta manifiesto](https://docs.fiscalapi.com/manifests#firmar-carta-manifiesto) y [límites](https://docs.fiscalapi.com/manifests#limites).",
         "operationId": "signManifest",
         "parameters": [
           {
@@ -3305,6 +3305,16 @@
               "type": "string"
             },
             "example": "America/Mexico_City"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Identificador único de la operación, de 1 a 64 caracteres ASCII visibles (se recomienda un UUID v4). Si la misma petición se repite con la misma llave de idempotencia dentro de las 24 h siguientes, no se vuelve a ejecutar: se devuelve la respuesta original, también si fue un error, con el header Idempotent-Replayed: true. Un 400 de validación no consume la llave de idempotencia. La misma llave de idempotencia con otra petición responde 422 y, mientras la original sigue en proceso, 409.",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            },
+            "example": "550e8400-e29b-41d4-a716-446655440000"
           }
         ],
         "requestBody": {
@@ -3346,7 +3356,7 @@
           "Me"
         ],
         "summary": "Obtener la persona de la credencial",
-        "description": "La persona a la que pertenece la API key: su id, nombre o razón social (legalName), RFC (tin) y correo; su tenant (tenantId), el ambiente que responde (environment: Development, Test o Production), si es el owner del tenant (isOwner), lo que puede hacer (features: roles, permisos concedidos y negados, features del tenant y su suscripción) y sus saldos por tipo de crédito (balances; un tipo que no aparece tiene saldo 0). Sirve para validar una credencial: responde 401 si falta o no es válida la API key o el tenant.",
+        "description": "La persona a la que pertenece la API key: su id, nombre o razón social (legalName), RFC (tin) y correo; su tenant (tenantId), el nombre del tenant (tenantName) y el de su owner (ownerName), el ambiente que responde (environment: Development, Test o Production), si es el owner del tenant (isOwner), lo que puede hacer (features: roles, permisos concedidos y negados, features del tenant y su suscripción) y sus saldos por tipo de crédito (balances; un tipo que no aparece tiene saldo 0). Sirve para validar una credencial: responde 401 si falta o no es válida la API key o el tenant.",
         "operationId": "getMe",
         "parameters": [
           {
