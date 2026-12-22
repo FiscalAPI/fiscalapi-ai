@@ -68,6 +68,7 @@ Las secciones de facturas existen en las dos variantes con la misma ancla: basta
 | Tickets de venta y su factura global | [Tickets](https://docs.fiscalapi.com/tickets.md), [Factura global de tickets](https://docs.fiscalapi.com/global-invoice-tickets.md) | Ninguna |
 | Controlar el consumo de timbres por emisor, transferir o retirar timbres entre personas | [Timbres](https://docs.fiscalapi.com/stamps.md) | Ninguna |
 | Avisos de saldo bajo de créditos, por correo o webhook | [Créditos](https://docs.fiscalapi.com/account-settings/creditos.md), [Tipos de evento](https://docs.fiscalapi.com/webhooks-info/tipos-de-evento.md) | `fiscalapi-ciclo-de-vida` |
+| Pago por uso: límite de consumo, orden de pago mensual y suspensión por falta de pago | [Consumo mensual](https://docs.fiscalapi.com/monthly-usage.md) | Ninguna |
 | Límites de solicitudes (429) | [Límite de solicitudes](https://docs.fiscalapi.com/errors/limite-de-solicitudes.md) | `fiscalapi-diagnostico` |
 | Descarga masiva de CFDI del SAT | [Descarga masiva](https://docs.fiscalapi.com/download-info.md) | Ninguna |
 | Validaciones ante el SAT (69-B, sellos, estatus) | [Validaciones SAT](https://docs.fiscalapi.com/sat-validations-info.md) | Ninguna |

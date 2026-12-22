@@ -41,7 +41,7 @@ Lee la respuesta completa antes de proponer un cambio. No inventes la causa: la 
 
 4. **¿Otro 4xx?** Lee `details`:
    - **401:** falta o no es válida la API key o el tenant (`Missing required http X-API-KEY.`, `Invalid API KEY`, `Invalid tenant key`). Revisa las variables de entorno y que la API key sea del mismo ambiente que la URL ([Persona autenticada](https://docs.fiscalapi.com/me.md)).
-   - **403:** falta un permiso, la suscripción o el saldo (`Saldo insuficiente. Disponible: n, Requerido: m`). Con `Idempotency-Key`, el 403 queda guardado: después de comprar timbres, reintenta con una llave nueva.
+   - **403:** falta un permiso, la suscripción o el saldo (`Saldo insuficiente. Disponible: n, Requerido: m`). Con `Idempotency-Key`, el 403 queda guardado: después de comprar timbres, reintenta con una llave nueva. En una cuenta con Pago por uso, el saldo insuficiente también sale cuando se agota el límite de consumo o cuando una orden vencida suspende los créditos: el owner paga la orden pendiente o compra un paquete ([Consumo mensual](https://docs.fiscalapi.com/monthly-usage.md)).
    - **404:** [Recurso no encontrado](https://docs.fiscalapi.com/errors/recurso-no-encontrado.md).
    - **409:** distingue por `details`:
      - Otra petición con la misma `Idempotency-Key` sigue en proceso: espera los segundos de `Retry-After` y repite con la misma llave y el mismo cuerpo.
