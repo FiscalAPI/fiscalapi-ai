@@ -19,7 +19,7 @@ El agente carga cada skill cuando la tarea lo requiere.
 | `fiscalapi-carta-porte` | CFDI/Factura de carta porte (complemento Carta Porte 3.1, autotransporte). |
 | `fiscalapi-comercio-exterior` | CFDI/Factura de comercio exterior (complemento Comercio Exterior 2.0). |
 | `fiscalapi-ciclo-de-vida` | Cancelación, estatus ante el SAT, XML, PDF, envío por correo y webhooks. |
-| `fiscalapi-diagnostico` | Interpretar errores de validación, rechazos del PAC, conflictos de idempotencia, límites de solicitudes y errores del servidor. |
+| `fiscalapi-diagnostico` | Interpretar errores de validación, rechazos del PAC, conflictos de idempotencia, límites de uso y errores del servidor. |
 
 ### Comandos
 

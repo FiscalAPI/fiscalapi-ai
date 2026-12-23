@@ -39,9 +39,11 @@ El SAT no tiene ambiente de pruebas para esta consulta: en pruebas, Fiscalapi re
 
 - XML timbrado: `GET /api/v4/invoices/{id}/xml` ([Obtener XML](https://docs.fiscalapi.com/invoices-by-value/obtener-xml-por-id.md)).
 - PDF: `POST /api/v4/invoices/pdf` con `invoiceId` y, opcionales, `base64Logo`, `bandColor` y `fontColor` ([Generar PDF](https://docs.fiscalapi.com/invoices-by-value/generar-pdf-por-id.md)). Para un diseño fijo por RFC, o uno general para toda la cuenta con una regla sin RFC, usa [reglas de reporte](https://docs.fiscalapi.com/report-rules-info/como-funcionan-las-reglas-de-reporte.md), que se configuran en el dashboard o por API ([Crear regla](https://docs.fiscalapi.com/report-rules/crear-regla.md)).
-- Correo con el PDF y el XML: `POST /api/v4/invoices/send` con `invoiceId` y `toEmail` ([Enviar factura por correo](https://docs.fiscalapi.com/invoices-by-value/enviar-factura-por-correo.md)). El envío se programa y puede tardar unos minutos. Tiene [límite de solicitudes](https://docs.fiscalapi.com/errors/limite-de-solicitudes.md): ante un 429, espera `Retry-After`.
+- Correo con el PDF y el XML: `POST /api/v4/invoices/send` con `invoiceId` y `toEmail` ([Enviar factura por correo](https://docs.fiscalapi.com/invoices-by-value/enviar-factura-por-correo.md)). El envío se programa y puede tardar unos minutos. Tiene un [límite de uso](https://docs.fiscalapi.com/rate-limits.md) por minuto y otro de envíos a la vez, que también cuentan los del dashboard: ante un 429, espera los segundos de `Retry-After`.
 
 Los archivos llegan en base64 (`base64File`) con `fileName`. Decodifícalos antes de guardarlos.
+
+**Guarda el XML y el PDF en tu sistema al timbrar.** Están disponibles 92 días (unos 3 meses) desde el timbrado; después se borran de forma definitiva, y obtener el XML, generar el PDF o enviar el correo puede responder 404. Lo que obtienes con la descarga masiva dura 10 días naturales desde que la descarga concluye. Para consultar el estatus de una factura o cancelarla pasados los 92 días, hazlo por valores, con los datos del XML que guardaste ([Conservación de documentos](https://docs.fiscalapi.com/data-retention.md)).
 
 ## 4. Webhooks
 
