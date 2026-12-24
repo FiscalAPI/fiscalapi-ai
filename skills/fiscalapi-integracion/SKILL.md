@@ -69,7 +69,8 @@ Las secciones de facturas existen en las dos variantes con la misma ancla: basta
 | Controlar el consumo de timbres por emisor, transferir o retirar timbres entre personas | [Timbres](https://docs.fiscalapi.com/stamps.md) | Ninguna |
 | Avisos de saldo bajo de créditos, por correo o webhook | [Créditos](https://docs.fiscalapi.com/account-settings/creditos.md), [Tipos de evento](https://docs.fiscalapi.com/webhooks-info/tipos-de-evento.md) | `fiscalapi-ciclo-de-vida` |
 | Pago por uso: límite de consumo, orden de pago mensual y suspensión por falta de pago | [Consumo mensual](https://docs.fiscalapi.com/monthly-usage.md) | Ninguna |
-| Límites de solicitudes (429) | [Límite de solicitudes](https://docs.fiscalapi.com/errors/limite-de-solicitudes.md) | `fiscalapi-diagnostico` |
+| Límites de uso por operación y reintentos (429 y 503) | [Límites de uso](https://docs.fiscalapi.com/rate-limits.md) | `fiscalapi-diagnostico` |
+| Cuánto tiempo están disponibles el XML, el PDF y lo descargado del SAT, y qué guardar en tu sistema | [Conservación de documentos](https://docs.fiscalapi.com/data-retention.md) | `fiscalapi-ciclo-de-vida` |
 | Descarga masiva de CFDI del SAT | [Descarga masiva](https://docs.fiscalapi.com/download-info.md) | Ninguna |
 | Validaciones ante el SAT (69-B, sellos, estatus) | [Validaciones SAT](https://docs.fiscalapi.com/sat-validations-info.md) | Ninguna |
 | Autofactura de tickets | [Auto CFDI](https://docs.fiscalapi.com/auto-invoice.md) | Ninguna |
