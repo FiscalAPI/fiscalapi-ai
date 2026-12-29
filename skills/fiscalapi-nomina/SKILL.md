@@ -25,7 +25,7 @@ Antes de escribir el cuerpo, lee [Crear factura de nómina](https://docs.fiscala
 
 Datos del empleado que más fallan:
 
-- Obligatorios: `curp`, `employeeNumber` (1-15 caracteres), `satContractTypeId`, `satTaxRegimeTypeId`, `satPaymentPeriodicityId` y `satPayrollStateId` (estado donde trabaja, por ejemplo `JAL`).
+- Obligatorios: `curp` (18 caracteres en mayúsculas), `employeeNumber` (1-15 caracteres, sin `|`), `satContractTypeId`, `satTaxRegimeTypeId`, `satPaymentPeriodicityId` y `satPayrollStateId` (estado donde trabaja, por ejemplo `JAL`).
 - Contrato `01` a `08` (con relación laboral): el emisor necesita `employerRegistration` (registro patronal) y el empleado `socialSecurityNumber`, `laborRelationStartDate`, `seniority`, `satJobRiskId` e `integratedDailySalary` (NOM42, NOM44); el régimen debe ser `02`, `03` o `04` (NOM57). Contratos `09`, `10` y `99` no llevan registro patronal (NOM43).
 - `seniority` es la antigüedad al final del periodo: `P{semanas}W` (por ejemplo `P54W`, sin pasarte de las semanas cumplidas, NOM54) o `P{a}Y{m}M{d}D` exacta (NOM55).
 - Los valores de los [catálogos de nómina](https://docs.fiscalapi.com/catalogs/catalogos-de-nomina.md) distinguen acentos y mayúsculas: [sindicalizado](https://docs.fiscalapi.com/catalogs-info/nomina-12/sindicalizado.md) es `Sí` o `No`, no `Si` ni `SÍ`.
@@ -36,7 +36,7 @@ Datos del empleado que más fallan:
 |---|---|
 | `payrollTypeCode` | `O` ordinaria (periodicidad distinta de `99`) o `E` extraordinaria (periodicidad `99`) (NOM33, NOM34) |
 | `paymentDate`, `initialPaymentDate`, `finalPaymentDate` | `yyyy-MM-dd`; el inicio no puede ser posterior al fin (NOM35) |
-| `daysPaid` | Días pagados del periodo |
+| `daysPaid` | Días pagados del periodo, de 0.001 a 36160 y con hasta 3 decimales. Obligatorio: si falta, la API responde 400 |
 | `earnings.earnings[]` | Percepciones: `earningTypeCode` ([tipos](https://docs.fiscalapi.com/catalogs-info/nomina-12/tipo-percepcion.md); `001` sueldos), `code`, `concept`, `taxedAmount`, `exemptAmount` |
 | `earnings.otherPayments[]` | Otros pagos: `otherPaymentTypeCode` ([tipos](https://docs.fiscalapi.com/catalogs-info/nomina-12/tipo-otro-pago.md)), `code`, `concept`, `amount`; el subsidio para el empleo (`002`) lleva además `subsidyCaused` |
 | `deductions[]` | Deducciones: `deductionTypeCode` ([tipos](https://docs.fiscalapi.com/catalogs-info/nomina-12/tipo-deduccion.md); `001` seguridad social, `002` ISR), `code`, `concept`, `amount` |

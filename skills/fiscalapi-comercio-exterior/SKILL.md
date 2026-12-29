@@ -12,7 +12,7 @@ Antes de escribir el cuerpo, lee [Crear factura de comercio exterior](https://do
 ## 1. El comprobante
 
 - `typeCode` `I`, `exportCode` `02` (exportación definitiva) y `complement.comercioExterior`. Manda siempre el `02` junto con el complemento: con `02` y sin complemento, el PAC rechaza (CCE104).
-- **Moneda:** la de la venta. Con una moneda extranjera manda siempre `exchangeRate` (por ejemplo `currencyCode` `USD` y `exchangeRate` 17.1995): si lo omites, el CFDI queda con `TipoCambio` 1.
+- **Moneda:** la de la venta. Con una moneda extranjera manda siempre `exchangeRate` (por ejemplo `currencyCode` `USD` y `exchangeRate` 17.1995): si lo omites, o si en `USD` vale 1, la API responde 400.
 - **Receptor extranjero:** `tin` `XEXX010101000`, `legalName` real, `foreignTin` (su número de identificación fiscal; con Estados Unidos o Canadá, 9 dígitos), `countryId` (país de residencia, por ejemplo `USA`), `taxRegimeCode` `616`, `cfdiUseCode` `S01` y `zipCode` igual a `expeditionZipCode` (CFDI40149, CFDI40159). Sin `foreignTin` el PAC rechaza (CCE133).
 - **Cada concepto** necesita `itemSku`: se escribe como `NoIdentificacion` y debe ser igual al `noIdentificacion` de su mercancía en el complemento (CCE151, CCE152). Por referencias, el `NoIdentificacion` es el `id` del producto.
 
@@ -28,7 +28,7 @@ Antes de escribir el cuerpo, lee [Crear factura de comercio exterior](https://do
   - `fraccionArancelariaId`: la fracción vigente de la tarifa ([catálogos](https://docs.fiscalapi.com/catalogs/catalogos-de-comercio-exterior-2-0.md)).
   - `unidadAduanaId`: la unidad de medida de la tarifa (UMT) de esa fracción (CCE161, CCE167). Toma la UMT de cada fracción de la tarifa oficial (TIGIE) o de tu agente aduanal.
   - `cantidadAduana` y `valorUnitarioAduana`: van juntas con la unidad (CCE165, CCE166).
-  - `valorDolares`: el importe del concepto en dólares (sección 3).
+  - `valorDolares`: el importe del concepto en dólares (sección 3). Es obligatorio: si la mercancía no tiene valor, manda 0.
 
 La API calcula `TotalUSD`. Cada mercancía debe corresponder a su concepto en `noIdentificacion` y en valor; si no, el PAC rechaza con los códigos de las secciones 1 y 3.
 
