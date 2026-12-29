@@ -26,9 +26,10 @@ Se emite con `POST /api/v4/invoices`. Manda:
 |---|---|
 | `paymentDate` | Fecha y hora en que se recibió el pago (sin zona, `yyyy-MM-ddTHH:mm:ss`) |
 | `paymentFormCode` | Forma real del pago (`03` transferencia, `01` efectivo, ...); nunca `99` (CRP20212) |
-| `currencyCode` y `exchangeRate` | Moneda del pago y su tipo de cambio: con `MXN` exactamente 1 |
+| `currencyCode` y `exchangeRate` | Moneda del pago y su tipo de cambio: con `MXN`, 1 u omitido; con otra moneda es obligatorio y mayor que 0, y en `USD` no puede ser 1 |
 | `amount` | Monto total recibido |
 | `paidInvoices` | Una entrada por factura que cubre este pago |
+| `paymentTypeCode`, `base64PaymentCertificate`, `paymentOriginalString` y `signatureValue` | Opcionales: los datos del comprobante SPEI. Van los cuatro o ninguno, con `paymentTypeCode` `01` y `paymentFormCode` `03`; el certificado y el sello, en base64. Si no, la API responde 400 |
 
 Cada `paidInvoices[]`:
 
